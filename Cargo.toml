@@ -1,0 +1,12 @@
+[package]
+name = "utils"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+matrices = { git = "https://github.com/Optimal-byte/matrices.git", optional = true }
+
+[features]
+grid = ["dep:matrices"]
+simd = []
+par = []
