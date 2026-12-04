@@ -60,6 +60,7 @@ pub fn ascii_square_side_l(area: usize) -> usize {
 pub mod simd {
     use std::simd::prelude::*;
 
+    /// returns a list of indices corresponding to the start of subslices seperated by the given byte.
     #[inline]
     pub fn simd_split<const N_HINT: usize, const SIMD_NW: usize, const VAL: u8>(
         data: &[u8],
@@ -92,6 +93,7 @@ pub mod simd {
         line_pos
     }
 
+    /// finds the position of the first occurrence of the specified byte
     #[inline]
     pub fn simd_find<const SIMD_NW: usize, const VAL: u8>(data: &[u8]) -> Option<usize> {
         let (v_bytes, bytes) = data.as_chunks::<SIMD_NW>();
@@ -116,5 +118,31 @@ pub mod simd {
         }
 
         None
+    }
+
+    /// finds the indexes of all instances of the specified byte.
+    #[inline]
+    fn simd_findall<const SIMD_NW: usize, const VAL: u8>(row: &[u8], output: &mut Vec<usize>) {
+        let (v_bytes, bytes) = row.as_chunks::<SIMD_NW>();
+
+        let mut pos = 0;
+        for vbyte in v_bytes {
+            let mut b_m = Simd::<u8, SIMD_NW>::from_slice(vbyte)
+                .simd_eq(Simd::splat(VAL))
+                .to_bitmask();
+            while b_m != 0 {
+                let offset = b_m.trailing_zeros() as usize;
+                output.push(pos + offset);
+                b_m &= b_m - 1;
+            }
+            pos += SIMD_NW;
+        }
+
+        for &byte in bytes {
+            if byte == VAL {
+                output.push(pos);
+            }
+            pos += 1;
+        }
     }
 }
