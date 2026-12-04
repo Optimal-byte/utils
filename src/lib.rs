@@ -122,7 +122,7 @@ pub mod simd {
 
     /// finds the indexes of all instances of the specified byte.
     #[inline]
-    fn simd_findall<const SIMD_NW: usize, const VAL: u8>(row: &[u8], output: &mut Vec<usize>) {
+    pub fn simd_findall<const SIMD_NW: usize, const VAL: u8>(row: &[u8], output: &mut Vec<usize>) {
         let (v_bytes, bytes) = row.as_chunks::<SIMD_NW>();
 
         let mut pos = 0;
