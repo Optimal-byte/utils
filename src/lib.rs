@@ -6,6 +6,8 @@
     feature(integer_atomics)
 )]
 
+use std::fmt::Display;
+
 #[cfg(feature = "grid")]
 pub use matrices::Matrix;
 
@@ -55,6 +57,27 @@ macro_rules! parse_signed {
 pub fn ascii_square_side_l(area: usize) -> usize {
     ((4 * area + 1).isqrt() - 1).div_ceil(2)
 }
+
+#[derive(Debug)]
+pub struct ArrayString<const N: usize>(pub [u8; N]);
+
+impl<const N: usize> Display for ArrayString<N> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", String::from_utf8_lossy(&self.0))
+    }
+}
+
+impl<const N: usize> PartialEq<str> for ArrayString<N> {
+    fn eq(&self, other: &str) -> bool {
+        self.0 == other.as_bytes()
+    }
+}
+impl<const N: usize> PartialEq<&str> for ArrayString<N> {
+    fn eq(&self, other: &&str) -> bool {
+        self == *other
+    }
+}
+
 
 #[cfg(feature = "simd")]
 pub mod simd {
